@@ -1,4 +1,5 @@
 """Merge Mi Fitness average heart rates into the running page data."""
+
 import argparse
 from contextlib import closing
 from dataclasses import dataclass
@@ -43,7 +44,9 @@ def match_runs(
     applied: dict[str, AppliedHeartRate] | None = None,
 ) -> dict[str, str]:
     """Return one-to-one Keep run ID to Xiaomi session ID matches."""
-    available = {session.sid: session for session in mi_sessions if session.avg_hr is not None}
+    available = {
+        session.sid: session for session in mi_sessions if session.avg_hr is not None
+    }
     matches = {}
     used_sids = set()
     for run in keep_runs:
@@ -74,7 +77,9 @@ def match_runs(
             seconds = abs((run.start_utc - session.start_utc).total_seconds())
             if seconds > MAX_TIME_DIFFERENCE_S:
                 continue
-            distance_gap = abs(run.distance_m - session.distance_m) / max(run.distance_m, session.distance_m)
+            distance_gap = abs(run.distance_m - session.distance_m) / max(
+                run.distance_m, session.distance_m
+            )
             if distance_gap <= MAX_DISTANCE_DIFFERENCE:
                 score = seconds / 60 + 20 * distance_gap
                 candidates.append((score, run.run_id, session.sid))
@@ -94,7 +99,9 @@ def load_mi_sessions(path: Path) -> list[MiSession]:
     sessions = [
         MiSession(
             sid=row["sid"],
-            start_utc=datetime.strptime(row["start_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc),
+            start_utc=datetime.strptime(row["start_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=timezone.utc
+            ),
             distance_m=row["distance_m"],
             avg_hr=row["avg_hr"],
         )
@@ -111,7 +118,10 @@ def update_activities_json(path: Path, heart_rates: dict[str, float | None]) -> 
     changed = False
     for activity in activities:
         run_id = str(activity["run_id"])
-        if run_id in heart_rates and activity.get("average_heartrate") != heart_rates[run_id]:
+        if (
+            run_id in heart_rates
+            and activity.get("average_heartrate") != heart_rates[run_id]
+        ):
             activity["average_heartrate"] = heart_rates[run_id]
             changed = True
     if changed:
@@ -139,7 +149,9 @@ def load_applied(path: Path) -> dict[str, AppliedHeartRate]:
 
 def plan_heart_rates(keep_runs, matches, mi_sessions, applied):
     rates_by_sid = {
-        session.sid: float(session.avg_hr) for session in mi_sessions if session.avg_hr is not None
+        session.sid: float(session.avg_hr)
+        for session in mi_sessions
+        if session.avg_hr is not None
     }
     changed_rates = {}
     next_applied = {}
@@ -178,7 +190,9 @@ def sync_activities(con, path, run_ids):
     if run_ids:
         heart_rates = {
             str(run_id): rate
-            for run_id, rate in con.execute("SELECT run_id, average_heartrate FROM activities")
+            for run_id, rate in con.execute(
+                "SELECT run_id, average_heartrate FROM activities"
+            )
             if str(run_id) in run_ids
         }
         update_activities_json(path, heart_rates)
@@ -195,11 +209,17 @@ def finish_pending(con, args, pending):
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=RUN_PAGE / "data.db")
-    parser.add_argument("--json", type=Path, default=RUN_PAGE.parent / "src/static/activities.json")
+    parser.add_argument(
+        "--json", type=Path, default=RUN_PAGE.parent / "src/static/activities.json"
+    )
     parser.add_argument("--mi", type=Path, default=RUN_PAGE / "mi_hr.json")
-    parser.add_argument("--overrides", type=Path, default=RUN_PAGE / "mi_hr_overrides.json")
+    parser.add_argument(
+        "--overrides", type=Path, default=RUN_PAGE / "mi_hr_overrides.json"
+    )
     parser.add_argument("--applied", type=Path, default=RUN_PAGE / "mi_hr_applied.json")
-    parser.add_argument("--dry-run", action="store_true", help="Report matches without writing")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Report matches without writing"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -214,20 +234,31 @@ def main(argv: list[str] | None = None) -> int:
         overrides = {}
 
     mode = "ro" if args.dry_run else "rw"
-    with closing(sqlite3.connect(f"{args.db.resolve().as_uri()}?mode={mode}", uri=True)) as con, con:
+    with closing(
+        sqlite3.connect(f"{args.db.resolve().as_uri()}?mode={mode}", uri=True)
+    ) as con, con:
         con.execute("BEGIN" if args.dry_run else "BEGIN IMMEDIATE")
         pending = read_pending(con)
-        applied = pending["applied"] if pending is not None else load_applied(args.applied)
+        applied = (
+            pending["applied"] if pending is not None else load_applied(args.applied)
+        )
         if pending is not None and not args.dry_run:
             finish_pending(con, args, pending)
         keep_runs = [
-            KeepRun(str(run_id), datetime.fromisoformat(start).replace(tzinfo=timezone.utc), distance, hr)
+            KeepRun(
+                str(run_id),
+                datetime.fromisoformat(start).replace(tzinfo=timezone.utc),
+                distance,
+                hr,
+            )
             for run_id, start, distance, hr in con.execute(
                 "SELECT run_id, start_date, distance, average_heartrate FROM activities WHERE type = 'Run'"
             )
         ]
         matches = match_runs(keep_runs, mi_sessions, overrides, applied)
-        changed_rates, next_applied = plan_heart_rates(keep_runs, matches, mi_sessions, applied)
+        changed_rates, next_applied = plan_heart_rates(
+            keep_runs, matches, mi_sessions, applied
+        )
         if not args.dry_run:
             affected = matches.keys() | (applied.keys() - next_applied.keys())
             if changed_rates or next_applied != applied:
@@ -237,10 +268,17 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 # Commit recovery information with the heart rates. A retry can
                 # finish both JSON writes even if it starts with a changed export.
-                con.execute("CREATE TABLE IF NOT EXISTS mi_hr_pending (payload TEXT NOT NULL)")
-                con.execute("INSERT INTO mi_hr_pending VALUES (?)", (
-                    json.dumps({"run_ids": sorted(affected), "applied": next_applied}),
-                ))
+                con.execute(
+                    "CREATE TABLE IF NOT EXISTS mi_hr_pending (payload TEXT NOT NULL)"
+                )
+                con.execute(
+                    "INSERT INTO mi_hr_pending VALUES (?)",
+                    (
+                        json.dumps(
+                            {"run_ids": sorted(affected), "applied": next_applied}
+                        ),
+                    ),
+                )
                 con.commit()
                 con.execute("BEGIN IMMEDIATE")
                 pending = read_pending(con)
@@ -254,7 +292,8 @@ def main(argv: list[str] | None = None) -> int:
         first_mi_start = min(session.start_utc for session in mi_sessions)
         last_mi_start = max(session.start_utc for session in mi_sessions)
         unmatched_keep = sum(
-            first_mi_start <= run.start_utc <= last_mi_start and run.run_id not in matches
+            first_mi_start <= run.start_utc <= last_mi_start
+            and run.run_id not in matches
             for run in keep_runs
         )
     write_label = "would write" if args.dry_run else "written"
