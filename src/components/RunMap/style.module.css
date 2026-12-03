@@ -8,34 +8,61 @@
 
 .buttons {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  margin: 0 auto;
-  padding-right: 70px;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: calc(100% - 64px);
+  padding: 4px;
+  border-radius: 10px;
+  background-color: rgba(20, 20, 21, 0.85);
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .button {
-  display: inline-block;
-  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #a1a1a6;
   cursor: pointer;
-  padding: 1.3rem 0.4rem;
-  margin-top: 0.1rem;
-  font-size: 1rem;
-  text-align: center;
-  color: white;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
-.selected {
-  color: rgb(224, 237, 94);
+.button:hover {
+  color: #ededed;
+}
+
+@media only screen and (max-width: 700px) {
+  .button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+}
+
+.selected,
+.selected:hover {
+  color: #e0ed5e;
+  background-color: #232325;
 }
 
 .runTitle {
-  height: 29px;
-  width: 710px;
   position: absolute;
-  bottom: 0px;
-  left: 120px;
-  cursor: pointer;
+  bottom: 8px;
+  left: 112px;
+  right: 120px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 20px;
+  color: #a1a1a6;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 .lights {

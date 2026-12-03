@@ -172,8 +172,8 @@ const Index = () => {
 
   return (
     <Layout>
-      <div className="w-full lg:w-1/3">
-        <h1 className="my-12 text-5xl font-extrabold italic">
+      <div className="w-full lg:w-[360px] lg:shrink-0">
+        <h1 className="mb-8 text-3xl">
           <a href="/">{siteTitle}</a>
         </h1>
         {(viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
@@ -186,7 +186,8 @@ const Index = () => {
           <YearsStat year={year} onClick={changeYear} />
         )}
       </div>
-      <div className="w-full lg:w-2/3">
+      <div className="mt-8 w-full min-w-0 lg:mt-0 lg:flex-1">
+        <div id="run-map" className="overflow-hidden rounded-xl border border-line">
         <RunMap
           title={title}
           viewState={viewState}
@@ -195,6 +196,7 @@ const Index = () => {
           changeYear={changeYear}
           thisYear={year}
         />
+        </div>
         {year === 'Total' ? (
           <SVGStat />
         ) : (

@@ -21,8 +21,13 @@ iframe {
 }
 
 hr {
-  border-top: none;
-  border-bottom: 1px solid;
-  border-color: #0003;
-  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid rgba(237, 237, 237, 0.08);
+  margin: 24px 0;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(237, 237, 237, 0.6);
+  outline-offset: 2px;
+  border-radius: 6px;
 }

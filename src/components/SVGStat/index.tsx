@@ -9,9 +9,11 @@ const GridSvg = lazy(() => loadSvgComponent(totalStat, './grid.svg'));
 
 const SVGStat = () => (
   <div id="svgStat">
-    <Suspense fallback={<div className="text-center">Loading...</div>}>
-      <GithubSvg className="mt-4 h-auto w-full" />
-      <GridSvg className="mt-4 h-auto w-full" />
+    <Suspense
+      fallback={<div className="py-8 text-center text-sm text-fg3">加载中</div>}
+    >
+      <GithubSvg className="mt-6 h-auto w-full" />
+      <GridSvg className="mt-6 h-auto w-full" />
     </Suspense>
   </div>
 );

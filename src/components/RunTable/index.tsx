@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   sortDateFunc,
   sortDateFuncReverse,
@@ -18,6 +18,15 @@ interface IRunTableProperties {
 }
 
 type SortFunc = (_a: Activity, _b: Activity) => number;
+type SortKey = 'KM' | 'Pace' | 'BPM' | 'Time' | 'Date';
+
+const COLUMN_LABELS: Record<SortKey, string> = {
+  KM: '公里',
+  Pace: '配速',
+  BPM: '心率',
+  Time: '用时',
+  Date: '日期',
+};
 
 const RunTable = ({
   runs,
@@ -26,19 +35,20 @@ const RunTable = ({
   runIndex,
   setRunIndex,
 }: IRunTableProperties) => {
-  const [sortFuncInfo, setSortFuncInfo] = useState('');
-  // TODO refactor?
+  const [sortFuncInfo, setSortFuncInfo] = useState<SortKey | ''>('');
+  // The heart rate column only appears once at least one run has heart rate data.
+  const hasHeartRate = runs.some((r) => r.average_heartrate);
+
   const sortKMFunc: SortFunc = (a, b) =>
     sortFuncInfo === 'KM' ? a.distance - b.distance : b.distance - a.distance;
   const sortPaceFunc: SortFunc = (a, b) =>
     sortFuncInfo === 'Pace'
       ? a.average_speed - b.average_speed
       : b.average_speed - a.average_speed;
-  const sortBPMFunc: SortFunc = (a, b) => {
-    return sortFuncInfo === 'BPM'
+  const sortBPMFunc: SortFunc = (a, b) =>
+    sortFuncInfo === 'BPM'
       ? (a.average_heartrate ?? 0) - (b.average_heartrate ?? 0)
       : (b.average_heartrate ?? 0) - (a.average_heartrate ?? 0);
-  };
   const sortRunTimeFunc: SortFunc = (a, b) => {
     const aTotalSeconds = convertMovingTime2Sec(a.moving_time);
     const bTotalSeconds = convertMovingTime2Sec(b.moving_time);
@@ -48,21 +58,18 @@ const RunTable = ({
   };
   const sortDateFuncClick =
     sortFuncInfo === 'Date' ? sortDateFunc : sortDateFuncReverse;
-  const sortFuncMap = new Map([
+  const sortFuncMap = new Map<SortKey, SortFunc>([
     ['KM', sortKMFunc],
     ['Pace', sortPaceFunc],
-    ['BPM', sortBPMFunc],
+    ...(hasHeartRate ? [['BPM', sortBPMFunc] as [SortKey, SortFunc]] : []),
     ['Time', sortRunTimeFunc],
     ['Date', sortDateFuncClick],
   ]);
 
-  const handleClick: React.MouseEventHandler<HTMLElement> = (e) => {
-    const funcName = (e.target as HTMLElement).innerHTML;
-    const f = sortFuncMap.get(funcName);
-
+  const handleSort = (key: SortKey) => {
     setRunIndex(-1);
-    setSortFuncInfo(sortFuncInfo === funcName ? '' : funcName);
-    setActivity(runs.sort(f));
+    setSortFuncInfo(sortFuncInfo === key ? '' : key);
+    setActivity(runs.sort(sortFuncMap.get(key)));
   };
 
   return (
@@ -70,10 +77,15 @@ const RunTable = ({
       <table className={styles.runTable} cellSpacing="0" cellPadding="0">
         <thead>
           <tr>
-            <th />
+            <th aria-label="名称" />
             {Array.from(sortFuncMap.keys()).map((k) => (
-              <th key={k} onClick={handleClick}>
-                {k}
+              <th
+                key={k}
+                className={k === 'BPM' ? styles.hideOnMobile : undefined}
+              >
+                <button type="button" onClick={() => handleSort(k)}>
+                  {COLUMN_LABELS[k]}
+                </button>
               </th>
             ))}
           </tr>
@@ -87,6 +99,7 @@ const RunTable = ({
               run={run}
               runIndex={runIndex}
               setRunIndex={setRunIndex}
+              showHeartRate={hasHeartRate}
             />
           ))}
         </tbody>

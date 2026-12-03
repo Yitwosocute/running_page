@@ -4,29 +4,31 @@ import useSiteMetadata from '@/hooks/useSiteMetadata';
 const Header = () => {
   const { logo, siteUrl, navLinks } = useSiteMetadata();
 
+  if (!logo && navLinks.length === 0) {
+    return null;
+  }
+
   return (
-    <>
-      <nav className="mt-12 flex w-full items-center justify-between pl-6 lg:px-16">
-        <div className="w-1/4">
+    <nav className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between px-4 lg:px-8">
+      <div>
+        {logo && (
           <Link to={siteUrl}>
-            <picture>
-              <img className="h-16 w-16 rounded-full" alt="logo" src={logo} />
-            </picture>
+            <img className="h-8 w-8 rounded-full" alt="logo" src={logo} />
           </Link>
-        </div>
-        <div className="w-3/4 text-right">
-          {navLinks.map((n, i) => (
-            <a
-              key={i}
-              href={n.url}
-              className="mr-3 text-lg lg:mr-4 lg:text-base"
-            >
-              {n.name}
-            </a>
-          ))}
-        </div>
-      </nav>
-    </>
+        )}
+      </div>
+      <div className="flex gap-6 text-sm">
+        {navLinks.map((n) => (
+          <a
+            key={n.url}
+            href={n.url}
+            className="text-fg2 transition-colors hover:text-fg"
+          >
+            {n.name}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 };
 

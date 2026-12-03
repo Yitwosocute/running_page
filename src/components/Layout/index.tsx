@@ -11,7 +11,7 @@ const Layout = ({ children }: React.PropsWithChildren) => {
   return (
     <>
       <Helmet bodyAttributes={{ class: styles.body }}>
-        <html lang="en" />
+        <html lang="zh-CN" />
         <title>{siteTitle}</title>
         <meta name="description" content={description} />
         <meta name="keywords" content="running" />
@@ -21,7 +21,7 @@ const Layout = ({ children }: React.PropsWithChildren) => {
         />
       </Helmet>
       <Header />
-      <div className="mb-16 p-4 lg:flex lg:p-16">
+      <div className="mx-auto max-w-[1600px] px-4 pb-16 pt-8 lg:flex lg:gap-12 lg:px-8 lg:pt-12">
         {children}
       </div>
     </>

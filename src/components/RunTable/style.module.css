@@ -1,54 +1,86 @@
-@media only screen and (max-width: 700px) {
-
-  /* 当屏幕宽度小于 700px 时 */
-  .runTable th:nth-child(4),
-  .runTable td:nth-child(4) {
-    display: none;
-    /* 隐藏第四列 */
-  }
-}
-
-.runTable {
-  width: 100%;
-  font-variant: tabular-nums;
-  margin: 2rem 0 5rem 0;
-
-  :is(thead) {
-    color: rgb(204, 204, 204);
-    text-align: right;
-
-    :is(th) {
-      padding: 0.5rem;
-    }
-  }
-}
-
-.runRow {
-  cursor: pointer;
-  :is(td) {
-    padding: 0.5rem;
-    border: 0;
-    text-align: right;
-
-    &:first-child {
-      text-align: left;
-    }
-  }
-
-  &:hover {
-    background-color: lighten(rgb(26, 26, 26), 3%);
-  }
-}
-
-.selected {
-  color: red;
-}
-
 .tableContainer {
   width: 100%;
   overflow-x: auto;
 }
 
+.runTable {
+  width: 100%;
+  margin: 24px 0 64px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.runTable thead th {
+  height: 36px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #85858b;
+  text-align: right;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+.runTable thead button {
+  color: inherit;
+  transition: color 150ms ease;
+}
+
+.runTable thead button:hover {
+  color: #ededed;
+}
+
+.runRow {
+  cursor: pointer;
+  color: #ededed;
+  transition: background-color 150ms ease;
+}
+
+.runRow td {
+  height: 40px;
+  padding: 0 8px;
+  text-align: right;
+  white-space: nowrap;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono',
+    Menlo, Consolas, monospace;
+}
+
+.runRow td:first-child {
+  text-align: left;
+  font-family: inherit;
+  border-radius: 6px 0 0 6px;
+}
+
+.runRow td:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.runRow:hover {
+  background-color: #1d1d1f;
+}
+
+.selected,
+.selected:hover {
+  background-color: #232325;
+  color: #e0ed5e;
+}
+
 .runDate {
-  color: rgb(204, 204, 204);
+  color: #a1a1a6;
+}
+
+.selected .runDate {
+  color: #e0ed5e;
+}
+
+@media only screen and (max-width: 700px) {
+  .hideOnMobile {
+    display: none;
+  }
+
+  .runRow td,
+  .runTable thead th {
+    padding: 0 6px;
+  }
 }
