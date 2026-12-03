@@ -15,6 +15,9 @@ on:
       - run_page/garmin_sync.py
       - run_page/coros_sync.py
       - run_page/keep_sync.py
+      - run_page/mi_hr.json
+      - run_page/mi_hr_overrides.json
+      - run_page/merge_mi_hr.py
       - run_page/gpx_sync.py
       - run_page/tcx_sync.py
       - run_page/tcx_to_garmin_sync.py
@@ -22,6 +25,8 @@ on:
       - run_page/keep_to_strava_sync.py
       - run_page/oppo_sync.py
       - requirements.txt
+
+concurrency: { group: run-data-sync, cancel-in-progress: false }
 
 env:
   # please change to your own config.
@@ -54,6 +59,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # A queued run must start from the latest data, not the commit that triggered it.
+          ref: master
 
       - name: Set up Python
         id: setup_python
@@ -79,6 +87,7 @@ jobs:
             FIT_OUT
             Workouts
             run_page/data.db
+            run_page/mi_hr_applied.json
             src/static/activities.json
             imported.json
           key: ${{ env.DATA_CACHE_PREFIX }}-${{ github.sha }}-${{ github.run_id }}
@@ -204,6 +213,9 @@ jobs:
         # If you want to sync fit activity in gpx format, please consider the following script:
         # python run_page/oppo_sync.py ${{ secrets.OPPO_ID }} ${{ secrets.OPPO_CLIENT_SECRET }} ${{ secrets.OPPO_CLIENT_REFRESH_TOKEN }} --with-gpx
 
+      - name: Merge Xiaomi heart rates
+        run: python run_page/merge_mi_hr.py
+
       - name: Make svg GitHub profile
         if: env.RUN_TYPE != 'pass'
         run: |
@@ -218,8 +230,19 @@ jobs:
           git config --local user.email "${{ env.GITHUB_EMAIL }}"
           git config --local user.name "${{ env.GITHUB_NAME }}"
           git add .
-          git commit -m 'update new runs' || echo "nothing to commit"
-          git push || echo "nothing to push"
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m 'update new runs'
+          for attempt in 1 2 3; do
+            if git pull --rebase origin master && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push attempt $attempt failed" >&2
+          done
+          exit 1
 
       - name: Set Output
         id: set_output
