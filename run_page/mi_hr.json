@@ -1,0 +1,196 @@
+{
+ "status": "ok",
+ "version": 1,
+ "sessions": [
+  {
+   "sid": "837542011_outdoor_running_1791209732",
+   "start_utc": "2026-10-05T14:15:32Z",
+   "distance_m": 6679,
+   "duration_s": 2779,
+   "avg_hr": 154,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.8952719457641356
+  },
+  {
+   "sid": "837542011_outdoor_running_1791383035",
+   "start_utc": "2026-10-07T14:23:55Z",
+   "distance_m": 6751,
+   "duration_s": 2639,
+   "avg_hr": 154,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.9614214940893707
+  },
+  {
+   "sid": "837542011_outdoor_running_1791623111",
+   "start_utc": "2026-10-10T09:05:11Z",
+   "distance_m": 15271,
+   "duration_s": 5856,
+   "avg_hr": 156,
+   "max_hr": null,
+   "kind": "long",
+   "ef": 0.9916953176802726
+  },
+  {
+   "sid": "837542011_outdoor_running_1791883552",
+   "start_utc": "2026-10-13T09:25:52Z",
+   "distance_m": 6930,
+   "duration_s": 2663,
+   "avg_hr": 148,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 1.0224583495393678
+  },
+  {
+   "sid": "837542011_outdoor_running_1792156860",
+   "start_utc": "2026-10-16T13:21:00Z",
+   "distance_m": 6595,
+   "duration_s": 2626,
+   "avg_hr": 155,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.9800281575520101
+  },
+  {
+   "sid": "837542011_outdoor_running_1792314818",
+   "start_utc": "2026-10-18T09:13:38Z",
+   "distance_m": 8919,
+   "duration_s": 3514,
+   "avg_hr": 150,
+   "max_hr": null,
+   "kind": "long",
+   "ef": 0.9998490229005177
+  },
+  {
+   "sid": "837542011_outdoor_running_1792506360",
+   "start_utc": "2026-10-20T14:26:00Z",
+   "distance_m": 5579,
+   "duration_s": 2265,
+   "avg_hr": 147,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.9912674317495318
+  },
+  {
+   "sid": "837542011_outdoor_running_1792661683",
+   "start_utc": "2026-10-22T09:34:43Z",
+   "distance_m": 6746,
+   "duration_s": 2545,
+   "avg_hr": 154,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 1.0194378429425968
+  },
+  {
+   "sid": "837542011_outdoor_running_1792919436",
+   "start_utc": "2026-10-25T09:10:36Z",
+   "distance_m": 20923,
+   "duration_s": 8107,
+   "avg_hr": 171,
+   "max_hr": 182,
+   "kind": "race",
+   "ef": null
+  },
+  {
+   "sid": "837542011_outdoor_running_1793632794",
+   "start_utc": "2026-11-02T15:19:54Z",
+   "distance_m": 6388,
+   "duration_s": 2570,
+   "avg_hr": 155,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.91559161100173
+  },
+  {
+   "sid": "837542011_outdoor_running_1793959627",
+   "start_utc": "2026-11-06T10:07:07Z",
+   "distance_m": 6759,
+   "duration_s": 2640,
+   "avg_hr": 147,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 1.0237524898129222
+  },
+  {
+   "sid": "837542011_outdoor_running_1794221218",
+   "start_utc": "2026-11-09T10:46:58Z",
+   "distance_m": 6585,
+   "duration_s": 2581,
+   "avg_hr": 153,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.966198271580647
+  },
+  {
+   "sid": "837542011_outdoor_running_1794478345",
+   "start_utc": "2026-11-12T10:12:25Z",
+   "distance_m": 6656,
+   "duration_s": 2458,
+   "avg_hr": 161,
+   "max_hr": null,
+   "kind": "interval",
+   "ef": null
+  },
+  {
+   "sid": "837542011_outdoor_running_1794646876",
+   "start_utc": "2026-11-14T09:01:16Z",
+   "distance_m": 8804,
+   "duration_s": 3568,
+   "avg_hr": 150,
+   "max_hr": null,
+   "kind": "long",
+   "ef": 0.9639631135893306
+  },
+  {
+   "sid": "837542011_outdoor_running_1795072041",
+   "start_utc": "2026-11-19T07:07:21Z",
+   "distance_m": 6697,
+   "duration_s": 2407,
+   "avg_hr": 158,
+   "max_hr": null,
+   "kind": "interval",
+   "ef": null
+  },
+  {
+   "sid": "837542011_outdoor_running_1795249053",
+   "start_utc": "2026-11-21T08:17:33Z",
+   "distance_m": 8882,
+   "duration_s": 3507,
+   "avg_hr": 152,
+   "max_hr": null,
+   "kind": "long",
+   "ef": 0.989870045183605
+  },
+  {
+   "sid": "837542011_outdoor_running_1795444998",
+   "start_utc": "2026-11-23T14:43:18Z",
+   "distance_m": 6828,
+   "duration_s": 2627,
+   "avg_hr": 154,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.9840558541547251
+  },
+  {
+   "sid": "837542011_outdoor_running_1795689023",
+   "start_utc": "2026-11-26T10:30:23Z",
+   "distance_m": 6640,
+   "duration_s": 2557,
+   "avg_hr": 156,
+   "max_hr": null,
+   "kind": "easy",
+   "ef": 0.9696314081899797
+  },
+  {
+   "sid": "837542011_outdoor_running_1795875707",
+   "start_utc": "2026-11-28T14:21:47Z",
+   "distance_m": 8890,
+   "duration_s": 3605,
+   "avg_hr": 150,
+   "max_hr": null,
+   "kind": "long",
+   "ef": 0.9757032477322726
+  }
+ ]
+}
