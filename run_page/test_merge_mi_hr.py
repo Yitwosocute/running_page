@@ -10,7 +10,6 @@ from unittest.mock import patch
 
 from run_page.merge_mi_hr import KeepRun, MiSession, main, match_runs
 
-
 START = datetime(2026, 11, 28, 14, 21, 28, tzinfo=timezone.utc)
 
 
@@ -95,11 +94,9 @@ class MergeTests(unittest.TestCase):
             (6, "Run", 1000, START + timedelta(hours=5), None),
         ]
         with closing(sqlite3.connect(self.db)) as con, con:
-            con.execute(
-                """CREATE TABLE activities (
+            con.execute("""CREATE TABLE activities (
                     run_id INTEGER PRIMARY KEY, type TEXT, distance REAL, start_date TEXT, average_heartrate REAL
-                )"""
-            )
+                )""")
             con.executemany(
                 "INSERT INTO activities VALUES (?, ?, ?, ?, ?)",
                 [

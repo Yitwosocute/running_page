@@ -10,7 +10,6 @@ import sqlite3
 from tempfile import NamedTemporaryFile
 from typing import TypedDict
 
-
 RUN_PAGE = Path(__file__).resolve().parent
 MAX_TIME_DIFFERENCE_S = 15 * 60
 MAX_DISTANCE_DIFFERENCE = 0.15
