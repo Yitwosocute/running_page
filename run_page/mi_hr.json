@@ -179,8 +179,8 @@
    "duration_s": 2557,
    "avg_hr": 156,
    "max_hr": null,
-   "kind": "easy",
-   "ef": 0.9696314081899797
+   "kind": "interval",
+   "ef": null
   },
   {
    "sid": "837542011_outdoor_running_1795875707",
@@ -199,8 +199,8 @@
    "duration_s": 2384,
    "avg_hr": 157,
    "max_hr": null,
-   "kind": "easy",
-   "ef": 0.9177603107473841
+   "kind": "interval",
+   "ef": null
   },
   {
    "sid": "837542011_outdoor_running_1796544604",
