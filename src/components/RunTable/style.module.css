@@ -1,86 +1,121 @@
-.tableContainer {
-  width: 100%;
-  overflow-x: auto;
-}
-
 .runTable {
   width: 100%;
-  margin: 24px 0 64px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
   border-collapse: separate;
   border-spacing: 0;
+  font-size: 14px;
 }
 
 .runTable thead th {
-  height: 36px;
-  padding: 0 8px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+  padding: 0 6px;
+  color: #a1a1a6;
   font-size: 12px;
   font-weight: 400;
-  color: #85858b;
   text-align: right;
-  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+.runTable thead th:first-child {
+  text-align: left;
 }
 
 .runTable thead button {
+  min-width: 44px;
+  min-height: 44px;
   color: inherit;
-  transition: color 150ms ease;
+  white-space: nowrap;
+  text-align: inherit;
 }
 
 .runTable thead button:hover {
   color: #ededed;
 }
 
-.runRow {
-  cursor: pointer;
+.runTable thead th[aria-sort] {
   color: #ededed;
-  transition: background-color 150ms ease;
 }
 
-.runRow td {
-  height: 40px;
-  padding: 0 8px;
+.runRow,
+.selected {
+  cursor: pointer;
+}
+
+.runRow td,
+.selected td,
+.runRow th,
+.selected th {
+  height: 44px;
+  padding: 0 6px;
   text-align: right;
   white-space: nowrap;
-  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono',
-    Menlo, Consolas, monospace;
 }
 
-.runRow td:first-child {
-  text-align: left;
-  font-family: inherit;
+.runRow td,
+.selected td {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #ededed;
+}
+
+.runRow th,
+.selected th {
   border-radius: 6px 0 0 6px;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
 }
 
-.runRow td:last-child {
+.runRow td:last-child,
+.selected td:last-child {
   border-radius: 0 6px 6px 0;
 }
 
-.runRow:hover {
-  background-color: #1d1d1f;
+.rowButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding-left: 8px;
+  color: #ededed;
+  text-align: inherit;
 }
 
-.selected,
-.selected:hover {
+.runRow {
+  transition: background-color 120ms ease-out;
+}
+
+.runRow:hover,
+.selected {
   background-color: #232325;
-  color: #e0ed5e;
 }
 
-.runDate {
+.runTable td.runDate {
   color: #a1a1a6;
 }
 
-.selected .runDate {
-  color: #e0ed5e;
+.runTable .selected td.runDate {
+  color: #ededed;
 }
 
-@media only screen and (max-width: 700px) {
-  .hideOnMobile {
-    display: none;
+@media (max-width: 639px) {
+  .runTable {
+    font-size: 12px;
   }
 
+  .runTable thead th,
   .runRow td,
-  .runTable thead th {
-    padding: 0 6px;
+  .selected td {
+    padding: 0 2px;
+  }
+
+  .rowButton {
+    gap: 6px;
+    padding-left: 4px;
+  }
+
+  .hideOnMobile {
+    display: none;
   }
 }

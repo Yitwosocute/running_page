@@ -1,32 +1,33 @@
-import useActivities from '@/hooks/useActivities';
-import { yearLabel } from '@/components/YearStat';
 import styles from './style.module.css';
 
-const RunMapButtons = ({
-  changeYear,
-  thisYear,
-}: {
-  changeYear: (_year: string) => void;
-  thisYear: string;
-}) => {
-  const { years } = useActivities();
-  const yearsButtons = [...years, 'Total'];
+interface RunMapButtonsProps {
+  simpleBase?: boolean;
+  onSwitchBase: () => void;
+  onReplay?: () => void;
+}
 
-  return (
-    <ul className={styles.buttons}>
-      {yearsButtons.map((year) => (
-        <li key={`${year}button`}>
-          <button
-            type="button"
-            className={`${styles.button} ${year === thisYear ? styles.selected : ''}`}
-            onClick={() => changeYear(year)}
-          >
-            {yearLabel(year)}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-};
+const RunMapButtons = ({
+  simpleBase,
+  onSwitchBase,
+  onReplay,
+}: RunMapButtonsProps) => (
+  <div className={styles.actions}>
+    {simpleBase !== undefined && (
+      <button
+        type="button"
+        className={styles.action}
+        aria-pressed={simpleBase}
+        onClick={onSwitchBase}
+      >
+        简洁底图
+      </button>
+    )}
+    {onReplay && (
+      <button type="button" className={styles.action} onClick={onReplay}>
+        回放轨迹
+      </button>
+    )}
+  </div>
+);
 
 export default RunMapButtons;

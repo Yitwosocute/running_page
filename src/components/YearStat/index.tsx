@@ -1,9 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react';
-import Stat from '@/components/Stat';
-import useActivities from '@/hooks/useActivities';
-import { formatPace, Activity } from '@/utils/utils';
-import useHover from '@/hooks/useHover';
+import type { ReactNode } from 'react';
 import { yearStats } from '@assets/index';
+import type { summarizeRuns } from '@/utils/yearbook';
 import { loadSvgComponent } from '@/utils/svgUtils';
 
 export const YearSVGPreview = ({ year }: { year: string }) => {
@@ -12,88 +10,58 @@ export const YearSVGPreview = ({ year }: { year: string }) => {
     [year]
   );
   return (
-    <Suspense fallback={null}>
-      <YearSVG className="mt-6 h-auto w-2/3 border-0 p-0" />
+    <Suspense fallback={<p className="p-3 text-sm text-fg2">加载中</p>}>
+      <YearSVG className="h-auto w-full max-w-md" />
     </Suspense>
   );
 };
 
-export const yearLabel = (year: string) => (year === 'Total' ? '全部' : year);
+export const yearLabel = (year: string) =>
+  year === 'Total' ? '全部' : `${year} 年`;
 
-export const summarizeYear = (activities: Activity[], year: string) => {
-  const runs =
-    year === 'Total'
-      ? activities
-      : activities.filter((run) => run.start_date_local.slice(0, 4) === year);
-  let sumDistance = 0;
-  let streak = 0;
-  let heartRate = 0;
-  let heartRateCount = 0;
-  let totalMetersAvail = 0;
-  let totalSecondsAvail = 0;
-  runs.forEach((run) => {
-    sumDistance += run.distance || 0;
-    if (run.average_speed) {
-      totalMetersAvail += run.distance || 0;
-      totalSecondsAvail += (run.distance || 0) / run.average_speed;
-    }
-    if (run.average_heartrate) {
-      heartRate += run.average_heartrate;
-      heartRateCount++;
-    }
-    if (run.streak) {
-      streak = Math.max(streak, run.streak);
-    }
-  });
-  return {
-    count: runs.length,
-    km: (sumDistance / 1000.0).toLocaleString('en-US', {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    }),
-    pace: formatPace(totalMetersAvail / totalSecondsAvail),
-    streak,
-    avgHeartRate: heartRateCount
-      ? (heartRate / heartRateCount).toFixed(0)
-      : null,
-  };
-};
+const Figure = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div>
+    <dt className="text-xs text-fg3">{label}</dt>
+    <dd className="mt-1 font-mono text-base text-fg">{children}</dd>
+  </div>
+);
 
-interface IYearStatProps {
+// The one large figure on the page, with a quiet grid of supporting figures.
+const YearStat = ({
+  year,
+  stats,
+}: {
   year: string;
-  onClick: (_year: string) => void;
-}
-
-// The selected year: one large distance figure and a row of smaller figures.
-const YearStat = ({ year, onClick }: IYearStatProps) => {
-  const { activities } = useActivities();
-  const [hovered, eventHandlers] = useHover();
-  const s = useMemo(() => summarizeYear(activities, year), [activities, year]);
-
-  return (
-    <section
-      className="cursor-pointer"
-      onClick={() => onClick(year)}
-      {...eventHandlers}
-    >
-      <div className="text-sm text-fg2">{yearLabel(year)}</div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="font-mono text-5xl font-medium tabular-nums tracking-tight text-fg">
-          {s.km}
-        </span>
-        <span className="text-sm text-fg2">公里</span>
-      </div>
-      <div
-        className={`mt-6 grid gap-4 ${s.avgHeartRate ? 'grid-cols-4' : 'grid-cols-3'}`}
+  stats: ReturnType<typeof summarizeRuns>;
+}) => (
+  <section aria-labelledby="distance-heading" className="pb-6">
+    <h2 id="distance-heading" className="text-sm text-fg2">
+      {year === 'Total' ? '历史累计' : `${yearLabel(year)}累计`}
+    </h2>
+    <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+      <span
+        className="font-mono text-6xl font-normal tabular-nums tracking-tight text-fg"
+        data-year-distance
       >
-        <Stat value={s.count} description="次数" />
-        <Stat value={s.pace} description="平均配速" />
-        {s.avgHeartRate && <Stat value={s.avgHeartRate} description="平均心率" />}
-        <Stat value={s.streak} description="最长连续天数" />
-      </div>
-      {year !== 'Total' && hovered && <YearSVGPreview year={year} />}
-    </section>
-  );
-};
+        {stats.km}
+      </span>
+      <span className="text-base text-fg2">公里</span>
+    </div>
+    <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
+      <Figure label="次数">{stats.count}</Figure>
+      <Figure label="平均配速">{stats.pace}</Figure>
+      <Figure label="平均心率">
+        {stats.avgHeartRate ?? '—'}
+        <span className="ml-2 font-sans text-xs text-fg3">
+          基于 {stats.heartRateCount} 次
+        </span>
+      </Figure>
+      <Figure label="最长连续">
+        {stats.streak}
+        <span className="ml-1 font-sans text-xs text-fg3">天</span>
+      </Figure>
+    </dl>
+  </section>
+);
 
 export default YearStat;

@@ -1,15 +1,18 @@
 import * as mapboxPolyline from '@mapbox/polyline';
 import gcoord from 'gcoord';
-import { WebMercatorViewport } from 'viewport-mercator-project';
 import { chinaGeojson, RPGeometry } from '@/static/run_countries';
 import worldGeoJson from '@surbowl/world-geo-json-zh/world.zh.json';
 import { chinaCities } from '@/static/city';
-import { MAIN_COLOR, MUNICIPALITY_CITIES_ARR, NEED_FIX_MAP, RUN_TITLES } from './const';
-import { FeatureCollection, LineString } from 'geojson';
+import {
+  MAIN_COLOR,
+  MUNICIPALITY_CITIES_ARR,
+  NEED_FIX_MAP,
+  RUN_TITLES,
+} from './const';
+import { FeatureCollection, LineString, Point } from 'geojson';
 
 export type Coordinate = [number, number];
-
-export type RunIds = Array<number> | [];
+export type RouteCollection = FeatureCollection<LineString | Point>;
 
 export interface Activity {
   run_id: number;
@@ -25,21 +28,6 @@ export interface Activity {
   average_speed: number;
   streak: number;
 }
-
-const titleForShow = (run: Activity): string => {
-  const date = run.start_date_local.slice(0, 11);
-  const distance = (run.distance / 1000.0).toFixed(2);
-  let name = 'Run';
-  if (run.name.slice(0, 7) === 'Running') {
-    name = 'run';
-  }
-  if (run.name) {
-    name = run.name;
-  }
-  return `${name} ${date} ${distance} KM ${
-    !run.summary_polyline ? '(No map data for this run)' : ''
-  }`;
-};
 
 const formatPace = (d: number): string => {
   if (Number.isNaN(d)) return '0';
@@ -63,24 +51,18 @@ const convertMovingTime2Sec = (moving_time: string): number => {
 };
 
 const formatRunTime = (moving_time: string): string => {
-  const totalSeconds = convertMovingTime2Sec(moving_time);
-  const seconds = totalSeconds % 60;
-  const minutes = (totalSeconds - seconds) / 60;
-  if (minutes === 0) {
-    return seconds + 's';
-  }
-  return minutes + 'min';
+  const totalSeconds = Math.round(convertMovingTime2Sec(moving_time));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return hours
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
+    : `${minutes}:${seconds}`;
 };
 
-// for scroll to the map
 const scrollToMap = () => {
-  const el = document.getElementById('run-map');
-  const rect = el?.getBoundingClientRect();
-  if (rect) {
-    window.scroll(rect.left + window.scrollX, rect.top + window.scrollY);
-  }
+  document.getElementById('run-map')?.scrollIntoView({ block: 'start' });
 };
-
 const pattern = /([\u4e00-\u9fa5]{2,}(市|自治州|特别行政区))/g;
 const extractLocations = (str: string): string[] => {
   const locations = [];
@@ -146,12 +128,9 @@ const intComma = (x = '') => {
   return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
 
-const pathForRun = (run: Activity): Coordinate[] => {
+const decodeRoute = (polyline: string): Coordinate[] => {
   try {
-    if (!run.summary_polyline) {
-      return [];
-    }
-    const c = mapboxPolyline.decode(run.summary_polyline);
+    const c = mapboxPolyline.decode(polyline);
     // reverse lat long for mapbox
     c.forEach((arr) => {
       [arr[0], arr[1]] = !NEED_FIX_MAP
@@ -164,28 +143,45 @@ const pathForRun = (run: Activity): Coordinate[] => {
   }
 };
 
-const geoJsonForRuns = (runs: Activity[]): FeatureCollection<LineString> => ({
-  type: 'FeatureCollection',
-  features: runs.map((run) => {
-    const points = pathForRun(run);
+const routeCache = new Map<string, Coordinate[]>();
 
-    return {
-      type: 'Feature',
-      properties: {
-        color: MAIN_COLOR,
-      },
-      geometry: {
-        type: 'LineString',
-        coordinates: points,
-      },
-    };
+// Decoded once per polyline and shared by the map and the route glyphs.
+export const routePoints = (run: Activity): Coordinate[] => {
+  const polyline = run.summary_polyline;
+  if (!polyline) return [];
+  let points = routeCache.get(polyline);
+  if (!points) {
+    points = decodeRoute(polyline);
+    routeCache.set(polyline, points);
+  }
+  return points;
+};
+
+const geoJsonForRuns = (runs: readonly Activity[]): RouteCollection => ({
+  type: 'FeatureCollection',
+  features: runs.flatMap((run) => {
+    const points = routePoints(run);
+    return points.length === 0
+      ? []
+      : [
+          {
+            type: 'Feature',
+            properties: { color: MAIN_COLOR },
+            geometry:
+              points.length === 1
+                ? { type: 'Point', coordinates: points[0] }
+                : { type: 'LineString', coordinates: points },
+          },
+        ];
   }),
 });
-
 const geoJsonForMap = (): FeatureCollection<RPGeometry> => ({
-    type: 'FeatureCollection',
-    features: worldGeoJson.features.concat(chinaGeojson.features),
-  })
+  type: 'FeatureCollection',
+  features: [
+    ...(worldGeoJson as FeatureCollection<RPGeometry>).features,
+    ...chinaGeojson.features,
+  ],
+});
 
 const titleForRun = (run: Activity): string => {
   const runDistance = run.distance / 1000;
@@ -211,43 +207,26 @@ const titleForRun = (run: Activity): string => {
   return RUN_TITLES.NIGHT_RUN_TITLE;
 };
 
-export interface IViewState {
-  longitude?: number;
-  latitude?: number;
-  zoom?: number;
-}
-
-const getBoundsForGeoData = (
-  geoData: FeatureCollection<LineString>
-): IViewState => {
-  const { features } = geoData;
-  let points: Coordinate[] = [];
-  // find first have data
-  for (const f of features) {
-    if (f.geometry.coordinates.length) {
-      points = f.geometry.coordinates as Coordinate[];
-      break;
+export const routeBounds = ({ features }: RouteCollection) => {
+  let west = Infinity;
+  let east = -Infinity;
+  let north = -Infinity;
+  let south = Infinity;
+  for (const { geometry } of features) {
+    const points =
+      geometry.type === 'Point' ? [geometry.coordinates] : geometry.coordinates;
+    for (const [longitude, latitude] of points) {
+      west = Math.min(west, longitude);
+      east = Math.max(east, longitude);
+      north = Math.max(north, latitude);
+      south = Math.min(south, latitude);
     }
   }
-  if (points.length === 0) {
-    return { longitude: 20, latitude: 20, zoom: 3 };
-  }
-  // Calculate corner values of bounds
-  const pointsLong = points.map((point) => point[0]) as number[];
-  const pointsLat = points.map((point) => point[1]) as number[];
-  const cornersLongLat: [Coordinate, Coordinate] = [
-    [Math.min(...pointsLong), Math.min(...pointsLat)],
-    [Math.max(...pointsLong), Math.max(...pointsLat)],
+  const bounds: [Coordinate, Coordinate] = [
+    [west, south],
+    [east, north],
   ];
-  const viewState = new WebMercatorViewport({
-    width: 800,
-    height: 600,
-  }).fitBounds(cornersLongLat, { padding: 200 });
-  let { longitude, latitude, zoom } = viewState;
-  if (features.length > 1) {
-    zoom = 11.5;
-  }
-  return { longitude, latitude, zoom };
+  return Number.isFinite(west) ? bounds : null;
 };
 
 const filterYearRuns = (run: Activity, year: string) => {
@@ -266,44 +245,25 @@ const filterCityRuns = (run: Activity, city: string) => {
 const filterTitleRuns = (run: Activity, title: string) =>
   titleForRun(run) === title;
 
-const filterAndSortRuns = (
-  activities: Activity[],
-  item: string,
-  filterFunc: (_run: Activity, _bvalue: string) => boolean,
-  sortFunc: (_a: Activity, _b: Activity) => number
-) => {
-  let s = activities;
-  if (item !== 'Total') {
-    s = activities.filter((run) => filterFunc(run, item));
-  }
-  return s.sort(sortFunc);
-};
-
 const sortDateFunc = (a: Activity, b: Activity) => {
   return (
     new Date(b.start_date_local.replace(' ', 'T')).getTime() -
     new Date(a.start_date_local.replace(' ', 'T')).getTime()
   );
 };
-const sortDateFuncReverse = (a: Activity, b: Activity) => sortDateFunc(b, a);
 
 export {
-  titleForShow,
   formatPace,
   scrollToMap,
   locationForRun,
   intComma,
-  pathForRun,
   geoJsonForRuns,
   geoJsonForMap,
   titleForRun,
   filterYearRuns,
   filterCityRuns,
   filterTitleRuns,
-  filterAndSortRuns,
   sortDateFunc,
-  sortDateFuncReverse,
-  getBoundsForGeoData,
   formatRunTime,
   convertMovingTime2Sec,
 };

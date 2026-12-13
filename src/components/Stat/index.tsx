@@ -6,6 +6,7 @@ interface IStatProperties {
   className?: string;
   // Kept for compatibility: when set, the stat renders as a list row.
   citySize?: number;
+  pressed?: boolean;
   onClick?: () => void;
 }
 
@@ -15,16 +16,20 @@ const Stat = ({
   description,
   className = '',
   citySize,
+  pressed,
   onClick,
 }: IStatProperties) => {
   if (citySize) {
     return (
       <button
         type="button"
-        className={`flex h-9 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-raised ${className}`}
+        aria-pressed={pressed}
+        className={`flex min-h-11 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-raised aria-pressed:bg-raised ${className}`}
         onClick={onClick}
       >
-        <span className="text-fg">{intComma(value.toString())}</span>
+        <span className={pressed ? 'text-volt' : 'text-fg'}>
+          {intComma(value.toString())}
+        </span>
         <span className="font-mono tabular-nums text-fg2">
           {description.trim()}
         </span>

@@ -1,35 +1,31 @@
-import YearStat from '@/components/YearStat';
-import {
-  CHINESE_LOCATION_INFO_MESSAGE_FIRST,
-  CHINESE_LOCATION_INFO_MESSAGE_SECOND,
-} from '@/utils/const';
+import type { RunFilter } from '@/utils/yearbook';
 import CitiesStat from './CitiesStat';
 import LocationSummary from './LocationSummary';
 import PeriodStat from './PeriodStat';
 
-interface ILocationStatProps {
-  changeYear: (_year: string) => void;
-  changeCity: (_city: string) => void;
-  changeTitle: (_title: string) => void;
-}
-
 const LocationStat = ({
-  changeYear,
-  changeCity,
-  changeTitle,
-}: ILocationStatProps) => (
-  <div className="w-full">
-    <p className="text-sm leading-relaxed text-fg2">
-      {CHINESE_LOCATION_INFO_MESSAGE_FIRST}
-      <br />
-      {CHINESE_LOCATION_INFO_MESSAGE_SECOND}
-    </p>
-    <hr />
-    <LocationSummary />
-    <CitiesStat onClick={changeCity} />
-    <PeriodStat onClick={changeTitle} />
-    <YearStat year="Total" onClick={changeYear} />
-  </div>
+  group,
+  onSelect,
+}: {
+  group: RunFilter['group'];
+  onSelect: (_group: NonNullable<RunFilter['group']>) => void;
+}) => (
+  <details className="border-y border-line">
+    <summary className="min-h-11 cursor-pointer py-3 text-sm text-fg2 transition-colors hover:text-fg">
+      城市与时段
+    </summary>
+    <div className="pb-3">
+      <LocationSummary />
+      <CitiesStat
+        selected={group?.kind === 'city' ? group.value : undefined}
+        onClick={(value) => onSelect({ kind: 'city', value })}
+      />
+      <PeriodStat
+        selected={group?.kind === 'period' ? group.value : undefined}
+        onClick={(value) => onSelect({ kind: 'period', value })}
+      />
+    </div>
+  </details>
 );
 
 export default LocationStat;
