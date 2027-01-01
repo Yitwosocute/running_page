@@ -241,6 +241,16 @@
    "max_hr": null,
    "kind": "easy",
    "ef": 0.899919974987136
+  },
+  {
+   "sid": "837542011_outdoor_running_1798710061",
+   "start_utc": "2026-12-31T09:41:01Z",
+   "distance_m": 6703,
+   "duration_s": 2622,
+   "avg_hr": 158,
+   "max_hr": null,
+   "kind": "interval",
+   "ef": null
   }
  ]
 }
